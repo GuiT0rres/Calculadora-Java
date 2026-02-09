@@ -1,4 +1,4 @@
-git add.idea/
+.idea/
 out/
 *.iml
 *.class

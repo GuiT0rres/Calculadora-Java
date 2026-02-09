@@ -1,36 +1,60 @@
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.lang.Math;
 
-public class Calculadora{
+public class Calculadora {
+    static double ultimaConta = 0;
+
     public static void main(String[] args) {
         Scanner leitor = new Scanner(System.in);
         char resposta;
         String entrada = "Nenhuma";
-        double ultimaConta = 0;
         ArrayList<String> historico = new ArrayList<>();
+
         do {
-            System.out.println("\n=== CALCULADORA ===");
-            System.out.println("SÍMBOLO | OPERAÇÃO\n   +    | ADIÇÃO\n   -    | SUBTRAÇÃO\n   *    | MULTIPLICAÇÃO\n   /    | DIVISÃO\n   %    | RESTO\n   H    | HISTÓRICO\n  ans   | VALOR DA ÚLTIMA CONTA");
-            System.out.println("=====================");
-            System.out.println("| ÚLTIMA CONTA: " + entrada + " = " + ultimaConta + " |");
+            mostrarMenu(entrada, ultimaConta);
             try {
                 System.out.print("Informe a operação completa desejada: ");
                 entrada = leitor.nextLine();
+
                 if (entrada.equalsIgnoreCase("h") || entrada.equalsIgnoreCase("historico")) {
-                    System.out.println("\n=== HISTÓRICO DE CONTAS ===");
-                    if (historico.isEmpty()) {
-                        System.out.println("Nenhuma conta realizada ainda.");
-                    } else {
-                        for (String item : historico) {
-                            System.out.println(item);
-                        }
-                    }
+                    mostrarHistorico(historico);
+                } else {
+                    processarConta(entrada, historico);
                 }
-                else{
-                    String[] pedacos = entrada.split(" ");
-                    double n1 = (pedacos[0].equalsIgnoreCase("ans")) ? ultimaConta : Double.parseDouble(pedacos[0]);
-                    double n2 = (pedacos[2].equalsIgnoreCase("ans")) ? ultimaConta : Double.parseDouble(pedacos[2]);
-                    switch (pedacos[1]) {
+            } catch (Exception e) {
+                System.out.println("ERRO INESPERADO: " + e.getMessage());
+            }
+
+            System.out.print("Deseja realizar outra operação (S/N)? ");
+            resposta = leitor.next().toUpperCase().charAt(0);
+            leitor.nextLine();
+
+        } while (resposta == 'S');
+
+        System.out.println("Calculadora encerrada");
+        leitor.close();
+    }
+
+    public static void processarConta(String entrada, ArrayList<String> historico) {
+        try{
+            String[] pedacos = entrada.split(" ");
+            boolean contaValida = true;
+            if (pedacos[0].equalsIgnoreCase("r")) {
+                if (pedacos.length > 2) {
+                    System.out.println("ERRO: Formato inválido.");
+                    contaValida = false;
+                } else {
+                    double n1 = lerNumero(pedacos[1]);
+                    System.out.println("√(" + n1 + ") = " + raiz(n1));
+                    ultimaConta = raiz(n1);
+                }
+            }
+            else {
+                double n1 = lerNumero(pedacos[0]);
+                double n2 = (pedacos.length > 2) ? lerNumero(pedacos[2]) : 0;
+                switch (pedacos[1]) {
+
                         case "+":
                             System.out.println("Soma: " + n1 + " + " + n2 + " = " + somar(n1, n2));
                             ultimaConta = somar(n1, n2);
@@ -44,45 +68,80 @@ public class Calculadora{
                             ultimaConta = multiplicar(n1, n2);
                             break;
                         case "/":
-                            System.out.println("Divisão: " + n1 + " / " + n2 + " = " + dividir(n1, n2));
-                            ultimaConta = dividir(n1, n2);
-                            break;
+                            if (n2 == 0) {
+                                System.out.println("ERRO: Não existe divisão por zero!");
+                                contaValida = false;
+                            } else {
+                                System.out.println("Divisão: " + n1 + " / " + n2 + " = " + dividir(n1, n2));
+                                ultimaConta = dividir(n1, n2);
+                            }
+                        break;
                         case "%":
                             System.out.println("Resto: " + n1 + " % " + n2 + " = " + resto(n1, n2));
                             ultimaConta = resto(n1, n2);
                             break;
                         default:
                             System.out.println("Operação inválida!");
+                            contaValida = false;
                     }
-                    String contaHistorico = entrada + " = " + ultimaConta;
-                    historico.add(contaHistorico);
                 }
-            }catch(NumberFormatException e){
-                System.out.println("ERRO: Digite no formato correto. Ex: 10 + 10");
-            }catch(ArrayIndexOutOfBoundsException e){
-                System.out.println("ERRO: Digite TUDO separado por ESPAÇOS");
+            if (contaValida) {
+                String contaHistorico = entrada + " = " + ultimaConta;
+                historico.add(contaHistorico);
             }
-            System.out.print("Deseja realizar outra operação (S/N)? ");
-            resposta = leitor.next().toUpperCase().charAt(0);
-            leitor.nextLine();
-        } while (resposta == 'S');
-        System.out.println("Calculadora encerrada");
-        leitor.close();
-    }
+
+            } catch (NumberFormatException e) {
+                System.out.println("ERRO: Número inválido. Digite '10 + 10' ou 'r 25'.");
+            } catch (ArrayIndexOutOfBoundsException e) {
+                System.out.println("ERRO: Formato incompleto. Não esqueça dos espaços!");
+            }
+        }
 
     public static double somar(double n1, double n2) {
         return n1 + n2;
     }
+
     public static double subtrair(double n1, double n2) {
         return n1 - n2;
     }
+
     public static double multiplicar(double n1, double n2) {
         return n1 * n2;
     }
+
     public static double dividir(double n1, double n2) {
         return n1 / n2;
     }
+
     public static double resto(double n1, double n2) {
         return n1 % n2;
+    }
+
+    public static double raiz(double n1) {
+        return Math.sqrt(n1);
+    }
+
+    public static void mostrarMenu(String entrada, double ultima) {
+        System.out.println("\n=== CALCULADORA ===");
+        System.out.println("SÍMBOLO | OPERAÇÃO\n   +    | ADIÇÃO\n   -    | SUBTRAÇÃO\n   *    | MULTIPLICAÇÃO\n   /    | DIVISÃO\n   %    | RESTO\n   r    | RAIZ (Ex: r 25)\n   H    | HISTÓRICO\n  ans   | VALOR DA ÚLTIMA CONTA\n");
+        System.out.println("=====================");
+        System.out.println("| ÚLTIMA CONTA: " + entrada + " = " + ultima + " |");
+    }
+
+    public static void mostrarHistorico(ArrayList<String> lista) {
+        System.out.println("\n=== HISTÓRICO DE CONTAS ===");
+        if (lista.isEmpty()) {
+            System.out.println("Nenhuma conta realizada ainda.");
+        } else {
+            for (String item : lista) {
+                System.out.println(item);
+            }
+        }
+    }
+    public static double lerNumero(String texto) {
+        if (texto.equalsIgnoreCase("ans")) {
+            return ultimaConta;
+        }
+        return Double.parseDouble(texto);
     }
 }
