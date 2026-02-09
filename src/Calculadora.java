@@ -80,6 +80,20 @@ public class Calculadora {
                             System.out.println("Resto: " + n1 + " % " + n2 + " = " + resto(n1, n2));
                             ultimaConta = resto(n1, n2);
                             break;
+                        case "^":
+                            System.out.println("Potência de " + n1 + " ^ " + n2 + " = " + potencia(n1, n2));
+                            ultimaConta = potencia(n1, n2);
+                            break;
+                        case "!":
+                            if(n1 < 0) {
+                                System.out.println("ERRO: Fatorial só aceita números positivos");
+                                contaValida = false;
+                            }
+                            else {
+                                System.out.println("Fatorial de " + n1 + " = " + fatorial(n1));
+                                ultimaConta = fatorial(n1);
+                                break;
+                            }
                         default:
                             System.out.println("Operação inválida!");
                             contaValida = false;
@@ -91,7 +105,7 @@ public class Calculadora {
             }
 
             } catch (NumberFormatException e) {
-                System.out.println("ERRO: Número inválido. Digite '10 + 10' ou 'r 25'.");
+                System.out.println("ERRO: Número inválido. Digite '10 + 10' ou 'r 25' ou '5 !'.");
             } catch (ArrayIndexOutOfBoundsException e) {
                 System.out.println("ERRO: Formato incompleto. Não esqueça dos espaços!");
             }
@@ -121,9 +135,25 @@ public class Calculadora {
         return Math.sqrt(n1);
     }
 
+    public static double potencia(double n1, double n2) {
+        return Math.pow(n1, n2);
+    }
+
+    public static double fatorial(double n1){
+        if (n1 < 0) return -1;
+        if (n1 == 0) return 1;
+
+        double resultado = 1;
+
+        for (int i=1; i <= (int)n1; i++) {
+            resultado = resultado * i;
+        }
+        return resultado;
+    }
+
     public static void mostrarMenu(String entrada, double ultima) {
         System.out.println("\n=== CALCULADORA ===");
-        System.out.println("SÍMBOLO | OPERAÇÃO\n   +    | ADIÇÃO\n   -    | SUBTRAÇÃO\n   *    | MULTIPLICAÇÃO\n   /    | DIVISÃO\n   %    | RESTO\n   r    | RAIZ (Ex: r 25)\n   H    | HISTÓRICO\n  ans   | VALOR DA ÚLTIMA CONTA\n");
+        System.out.println("SÍMBOLO | OPERAÇÃO\n   +    | ADIÇÃO\n   -    | SUBTRAÇÃO\n   *    | MULTIPLICAÇÃO\n   /    | DIVISÃO\n   %    | RESTO\n   r    | RAIZ (Ex: r 25)\n   ^    | POTÊNCIA\n   !    | FATORIAL\n   H    | HISTÓRICO\n  ans   | VALOR DA ÚLTIMA CONTA\n");
         System.out.println("=====================");
         System.out.println("| ÚLTIMA CONTA: " + entrada + " = " + ultima + " |");
     }
